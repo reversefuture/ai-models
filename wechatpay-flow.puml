@@ -1,0 +1,52 @@
+@startuml
+' 时序图配置
+skinparam sequence {
+    Actor {bgcolor#f0f8ff}
+    Participant {bgcolor#ffffff, bordercolor#333333}
+    Arrow {color#2e86ab, linewidth1.5}
+    LifeLine {color#2e86ab}
+}
+
+actor 用户 as U
+participant 商户网站 as W ' 含Python Flask后端+前端
+participant 微信公众号 as G ' 接收支付通知、推送给商户网站
+participant 微信支付 as P ' 个人收款码底层支付通道
+
+== 1. 创建付款订单 ==
+U -> W: 进入付款页面，发起付款请求(传入付款金额)
+activate W
+W -> W: 生成唯一订单号，初始化订单状态(未支付)，存储至内存/数据库
+W --> U: 返回订单信息+个人收款二维码URL
+deactivate W
+U -> W: 前端加载并展示收款二维码
+
+== 2. 用户扫码完成付款 ==
+U -> P: 微信扫码，确认付款并完成支付
+activate P
+P -> G: 支付成功，向绑定的公众号推送收款通知(含金额/交易号/支付时间)
+P --> U: 微信端提示「付款成功」
+deactivate P
+
+== 3. 公众号推通知，网站更新订单状态 ==
+activate G
+G -> W: 以XML格式推送收款通知至Flask接口(/wx/receive)
+activate W
+W -> W: 验证公众号签名，确保请求为官方推送
+W -> W: 解析收款通知XML，提取付款金额/交易号
+W -> W: 匹配未支付订单(按金额)，更新订单状态为「已支付」，记录交易号/支付时间
+W --> G: 返回「success」(告知公众号无需重复推送)
+deactivate W
+deactivate G
+
+== 4. 前端轮询验证付款状态 ==
+loop 每3秒轮询一次，直至检测到已支付
+    U -> W: 前端调用验付接口(/check_pay_status，传入订单号)
+    activate W
+    W -> W: 根据订单号查询最新支付状态
+    W --> U: 返回订单状态(未支付/已支付)
+    deactivate W
+end
+U -> W: 前端检测到「已支付」状态
+W --> U: 前端隐藏收款码，展示「付款成功」提示
+
+@enduml

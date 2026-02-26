@@ -1,0 +1,30 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "r2-worker",
+	"main": "src/index.ts",
+	"compatibility_date": "2025-09-27",
+	"observability": {
+		"enabled": true,
+	},
+	"migrations": [
+		{
+			"tag": "v2", // 提升版本号，比如从 v1 变到 v2
+			"deleted_classes": ["MyDurableObject"], // 告诉云端删除这个类
+		},
+	],
+	/**
+	 * R2 存储桶绑定
+	 */
+	"r2_buckets": [
+		{
+			"binding": "MY_BUCKET", // 代码中通过 env.MY_BUCKET 访问
+			"bucket_name": "images",
+		},
+	],
+	/**
+	 * 环境变量 (非敏感)
+	 */
+	"vars": {
+		"ALLOWED_CONTENT_TYPE": "image/png,image/jpeg,image/jpg,image/webp",
+	},
+}

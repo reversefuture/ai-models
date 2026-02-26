@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(if exist tailwind.config.js ren:*)",
+      "Bash(C:/ProgramData/miniconda3/envs/opencv/python.exe:*)",
+      "WebSearch",
+      "Bash(python:*)",
+      "Bash(pip:*)",
+      "Bash(Remove-Item:*)",
+      "Bash(psql:*)",
+      "Bash(docker exec:*)",
+      "Bash(winpty docker exec:*)"
+    ]
+  }
+}
